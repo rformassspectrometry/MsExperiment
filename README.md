@@ -31,7 +31,7 @@ This package is part of the RforMassSpectrometry initiative:
 https://www.rformassspectrometry.org/
 
 
-# Installation
+## Installation
 
 The package can be installed with
 
@@ -40,9 +40,17 @@ install.packages("BiocManager")
 BiocManager::install("MsExperiment")
 ```
 
-# Contributions
+## Contributions
 
 Contributions are highly welcome and should follow the [contribution
 guidelines](https://rformassspectrometry.github.io/RforMassSpectrometry/articles/RforMassSpectrometry.html#contributions).
 Also, please check the coding style guidelines in the [RforMassSpectrometry
 vignette](https://rformassspectrometry.github.io/RforMassSpectrometry/articles/RforMassSpectrometry.html).
+
+## License
+
+The *MsExperiment* code is provided under the
+[Artistic 2.0](https://opensource.org/license/Artistic-2.0) license. The
+documentation, including the manual pages and the vignettes, are
+distributed under a [CC BY-SA
+license](https://creativecommons.org/licenses/by-sa/4.0/).
