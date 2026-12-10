@@ -1,3 +1,9 @@
+# MsExperiment 1.17
+
+## Changes in 1.17.1
+
+- Add license information.
+
 # MsExperiment 1.13
 
 ## Changes in 1.13.1
