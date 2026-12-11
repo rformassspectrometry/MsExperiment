@@ -280,3 +280,19 @@ test_that("readMsExperiment checks that sample names match", {
     res <- readMsExperiment(spectraFiles = fls, sampleData = df) |>
         expect_no_error()
 })
+
+test_that("setBackendSpectra works", {
+    tmp <- mse
+    sampleData(tmp)$orgfile <- unique(spectra(tmp)$dataOrigin)
+    tmp <- linkSampleData(tmp, with = "sampleData.orgfile = spectra.dataOrigin")
+
+    expect_error(setBackendSpectra(), "Parameter 'object'")
+    expect_error(setBackendSpectra(object = 3), "Parameter 'object'")
+    expect_error(setBackendSpectra(tmp), "Parameter 'backend'")
+    expect_error(setBackendSpectra(tmp, backend = 3), "Parameter 'backend'")
+
+    res <- setBackendSpectra(tmp, MsBackendMemory())
+    expect_s4_class(res, "MsExperiment")
+    expect_s4_class(res@spectra@backend, "MsBackendMemory")
+    expect_equal(spectra(res)$rtime, spectra(tmp)$rtime)
+})
