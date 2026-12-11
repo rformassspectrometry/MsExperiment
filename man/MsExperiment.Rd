@@ -21,6 +21,7 @@
 \alias{[,MsExperiment,ANY,ANY,ANY-method}
 \alias{filterSpectra,MsExperiment,function-method}
 \alias{setBackendSpectra}
+\alias{applyProcessingSpectra}
 \title{Managing Mass Spectrometry Experiments}
 \usage{
 experimentFiles(object)
@@ -70,6 +71,8 @@ linkSampleData(
 \S4method{filterSpectra}{MsExperiment,function}(object, filter, ...)
 
 setBackendSpectra(object, backend, ...)
+
+applyProcessingSpectra(object, ...)
 }
 \arguments{
 \item{object}{An instance of class \code{MsExperiment}.}
@@ -122,7 +125,10 @@ indices or names (rowname of \code{sampleData}) of the samples to subset.}
 \item{j}{for \code{[}: not supported.}
 
 \item{...}{optional additional parameters. For \code{filterSpectra()}: parameters
-to be passed to the filter function (parameter \code{filter}).}
+to be passed to the filter function (parameter \code{filter}).
+For \code{setBackendSpectra()}: parameters for the downstream
+\code{\link[Spectra:setBackend]{Spectra::setBackend()}} method. For \code{applyProcessingSpectra()}:
+parameters for the downstream \code{\link[Spectra:applyProcessing]{Spectra::applyProcessing()}} method.}
 
 \item{drop}{for \code{[}: ignored.}
 
@@ -354,12 +360,20 @@ The \code{Spectra} object with the \code{MsExperiment}'s MS data can be directly
 modified or updated using the following functions. All these functions
 return the updates \code{MsExperiment} object.
 \itemize{
+\item \code{applyProcessingSpectra()}: execute the \emph{spectra processing queue} of the
+internal \code{Spectra} object and replace it's peaks data (i.e., m/z and
+intensity values). Note that this is only supported for \code{Spectra} objects
+with a \emph{writeable} backend. Eventually change to such a backend using the
+\code{setBackendSpectra()} method. Additional parameters for the
+\code{\link[Spectra:applyProcessing]{Spectra::applyProcessing()}} method can be passed through the \code{...}. See
+also \code{\link[Spectra:applyProcessing]{Spectra::applyProcessing()}} for more information.
 \item \code{filterSpectra()}: filter the object's \code{Spectra} object. See section
 \emph{Subsetting and filtering} for details.
 \item \code{setBackendSpectra()}: changes the storage mode of the object's \code{Spectra}
 (i.e., the \link[Spectra:MsBackend]{Spectra::MsBackend} used by it). The type of backend can be
-specified with the \code{backend} parameter. See also \code{\link[Spectra:setBackend]{Spectra::setBackend()}}
-for more information.
+specified with the \code{backend} parameter. \code{...} allows to submit additional
+parameters to the \code{setBackend()} method of the \code{Spectra} object. See
+also \code{\link[Spectra:setBackend]{Spectra::setBackend()}} for more information.
 }
 }
 

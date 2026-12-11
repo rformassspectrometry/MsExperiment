@@ -200,13 +200,22 @@
 #' modified or updated using the following functions. All these functions
 #' return the updates `MsExperiment` object.
 #'
+#' - `applyProcessingSpectra()`: execute the *spectra processing queue* of the
+#'   internal `Spectra` object and replace it's peaks data (i.e., m/z and
+#'   intensity values). Note that this is only supported for `Spectra` objects
+#'   with a *writeable* backend. Eventually change to such a backend using the
+#'   `setBackendSpectra()` method. Additional parameters for the
+#'   [Spectra::applyProcessing()] method can be passed through the `...`. See
+#'   also [Spectra::applyProcessing()] for more information.
+#'
 #' - `filterSpectra()`: filter the object's `Spectra` object. See section
 #'   *Subsetting and filtering* for details.
 #'
 #' - `setBackendSpectra()`: changes the storage mode of the object's `Spectra`
 #'   (i.e., the [Spectra::MsBackend] used by it). The type of backend can be
-#'   specified with the `backend` parameter. See also [Spectra::setBackend()]
-#'   for more information.
+#'   specified with the `backend` parameter. `...` allows to submit additional
+#'   parameters to the `setBackend()` method of the `Spectra` object. See
+#'   also [Spectra::setBackend()] for more information.
 #'
 #' @return See help of the individual functions.
 #'
@@ -270,6 +279,9 @@
 #'
 #' @param ... optional additional parameters. For `filterSpectra()`: parameters
 #'     to be passed to the filter function (parameter `filter`).
+#'     For `setBackendSpectra()`: parameters for the downstream
+#'     [Spectra::setBackend()] method. For `applyProcessingSpectra()`:
+#'     parameters for the downstream [Spectra::applyProcessing()] method.
 #'
 #' @name MsExperiment
 #'
@@ -684,5 +696,12 @@ setBackendSpectra <- function(object, backend, ...) {
     object
 }
 
-applyProcessingSpectra <- function() {
+#' @importMethodsFrom Spectra applyProcessing
+#'
+#' @rdname MsExperiment
+#'
+#' @export
+applyProcessingSpectra <- function(object, ...) {
+    object@spectra <- applyProcessing(object@spectra, ...)
+    object
 }

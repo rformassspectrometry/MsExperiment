@@ -4,6 +4,8 @@
 
 - Add `setBackendSpectra()` function to change the backend of the
   `MsExperiment`'s `Spectra` object.
+- Add `applyProcessingSpectra()` function to call `applyProcessin()` on the
+  `MsExperiment`'s `Spectra`.
 
 ## Changes in 1.17.1
 

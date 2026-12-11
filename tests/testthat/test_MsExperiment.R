@@ -296,3 +296,21 @@ test_that("setBackendSpectra works", {
     expect_s4_class(res@spectra@backend, "MsBackendMemory")
     expect_equal(spectra(res)$rtime, spectra(tmp)$rtime)
 })
+
+test_that("applyProcessingSpectra works", {
+    tmp <- mse
+    sampleData(tmp)$orgfile <- unique(spectra(tmp)$dataOrigin)
+    tmp <- linkSampleData(tmp, with = "sampleData.orgfile = spectra.dataOrigin")
+
+    tmp <- filterSpectra(tmp, filterRt, c(100, 200))
+    tmp <- filterSpectra(tmp, filterMzRange, c(110, 120))
+    expect_true(length(spectra(tmp)@processingQueue) > 0)
+
+    expect_error(res <- applyProcessingSpectra(tmp), "writing data")
+    tmp <- setBackendSpectra(tmp, MsBackendMemory())
+    res <- applyProcessingSpectra(tmp)
+    expect_true(length(spectra(res)@processingQueue) == 0L)
+    rng <- range(range(mz(spectra(res))))
+    expect_true(rng[1L] > 100)
+    expect_true(rng[2L] < 120)
+})
