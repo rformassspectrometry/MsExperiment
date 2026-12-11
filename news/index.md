@@ -1,5 +1,21 @@
 # Changelog
 
+## MsExperiment 1.17
+
+### Changes in 1.17.2
+
+- Add
+  [`setBackendSpectra()`](https://rformassspectrometry.github.io/MsExperiment/reference/MsExperiment.md)
+  function to change the backend of the `MsExperiment`’s `Spectra`
+  object.
+- Add
+  [`applyProcessingSpectra()`](https://rformassspectrometry.github.io/MsExperiment/reference/MsExperiment.md)
+  function to call `applyProcessin()` on the `MsExperiment`’s `Spectra`.
+
+### Changes in 1.17.1
+
+- Add license information.
+
 ## MsExperiment 1.13
 
 ### Changes in 1.13.1

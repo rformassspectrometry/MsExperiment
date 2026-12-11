@@ -57,7 +57,8 @@ library(MsBackendSql)
 createMsBackendSqlDatabase(con, fls)
 #> Importing data ... 
 #> 
-#> [==========================================================] 1/1 (100%) in  5s
+
+#> [==========================================================] 1/1 (100%) in  4s
 #> 
 #> Creating indices 
 #> .
@@ -93,7 +94,7 @@ sps
 #> 1862         1          NA         1
 #>  ... 35 more variables/columns.
 #>  Use  'spectraVariables' to list all of them.
-#> Database: /tmp/RtmpGRl2PS/file1d7c4f82b9e3
+#> Database: /tmp/RtmpDMjBkk/file471f62b4f700
 
 ## Define sample annotations for the two data files. Adding one column
 ## `"file"` that contains the file name of the data files.
@@ -130,6 +131,6 @@ dbListTables(con)
 ## Sample data was thus stored to the database.
 dbGetQuery(con, "select * from sample_data;")
 #>   sample              file sample_id_
-#> 1    QC1 173941d49f52_7859          1
-#> 2    QC2 17391674d18a_7860          2
+#> 1    QC1 40bf759c1758_7859          1
+#> 2    QC2 40bf21796ccf_7860          2
 ```

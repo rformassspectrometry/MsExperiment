@@ -66,6 +66,10 @@ x[i, j, ..., drop = FALSE]
 
 # S4 method for class 'MsExperiment,function'
 filterSpectra(object, filter, ...)
+
+setBackendSpectra(object, backend, ...)
+
+applyProcessingSpectra(object, ...)
 ```
 
 ## Arguments
@@ -149,7 +153,12 @@ filterSpectra(object, filter, ...)
 - ...:
 
   optional additional parameters. For `filterSpectra()`: parameters to
-  be passed to the filter function (parameter `filter`).
+  be passed to the filter function (parameter `filter`). For
+  `setBackendSpectra()`: parameters for the downstream
+  [`Spectra::setBackend()`](https://rdrr.io/pkg/ProtGenerics/man/backendInitialize.html)
+  method. For `applyProcessingSpectra()`: parameters for the downstream
+  [`Spectra::applyProcessing()`](https://rdrr.io/pkg/ProtGenerics/man/processingQueue.html)
+  method.
 
 - drop:
 
@@ -161,6 +170,15 @@ filterSpectra(object, filter, ...)
   [`Spectra::Spectra()`](https://rdrr.io/pkg/Spectra/man/Spectra.html)
   to filter the spectra object (such as `filterRt` or `filterMsLevel`).
   Parameters for the filter function can be passed through `...`.
+
+- backend:
+
+  for `setBackendSpectra()`: an instance of
+  [Spectra::MsBackend](https://rdrr.io/pkg/Spectra/man/MsBackend.html)
+  defining the type of backend to use for the object's `Spectra` object.
+  Use e.g.
+  [`Spectra::MsBackendMemory()`](https://rdrr.io/pkg/Spectra/man/MsBackend.html)
+  to change to that backend and load the full MS data into memory.
 
 ## Value
 
@@ -389,6 +407,36 @@ to the same data element.
   `sampleData`) are modified. The function returns an `MsExperiment`
   with the filtered `Spectra` object.
 
+## Modifying `MsExperiment`'s spectra data
+
+The `Spectra` object with the `MsExperiment`'s MS data can be directly
+modified or updated using the following functions. All these functions
+return the updates `MsExperiment` object.
+
+- `applyProcessingSpectra()`: execute the *spectra processing queue* of
+  the internal `Spectra` object and replace it's peaks data (i.e., m/z
+  and intensity values). Note that this is only supported for `Spectra`
+  objects with a *writeable* backend. Eventually change to such a
+  backend using the `setBackendSpectra()` method. Additional parameters
+  for the
+  [`Spectra::applyProcessing()`](https://rdrr.io/pkg/ProtGenerics/man/processingQueue.html)
+  method can be passed through the `...`. See also
+  [`Spectra::applyProcessing()`](https://rdrr.io/pkg/ProtGenerics/man/processingQueue.html)
+  for more information.
+
+- `filterSpectra()`: filter the object's `Spectra` object. See section
+  *Subsetting and filtering* for details.
+
+- `setBackendSpectra()`: changes the storage mode of the object's
+  `Spectra` (i.e., the
+  [Spectra::MsBackend](https://rdrr.io/pkg/Spectra/man/MsBackend.html)
+  used by it). The type of backend can be specified with the `backend`
+  parameter. `...` allows to submit additional parameters to the
+  [`setBackend()`](https://rdrr.io/pkg/ProtGenerics/man/backendInitialize.html)
+  method of the `Spectra` object. See also
+  [`Spectra::setBackend()`](https://rdrr.io/pkg/ProtGenerics/man/backendInitialize.html)
+  for more information.
+
 ## Author
 
 Laurent Gatto, Johannes Rainer
@@ -461,14 +509,17 @@ library(S4Vectors)
 #> The following objects are masked from ‘package:stats’:
 #> 
 #>     IQR, mad, sd, var, xtabs
+#> The following object is masked from ‘package:utils’:
+#> 
+#>     data
 #> The following objects are masked from ‘package:base’:
 #> 
 #>     Filter, Find, Map, Position, Reduce, anyDuplicated, aperm, append,
 #>     as.data.frame, basename, cbind, colnames, dirname, do.call,
 #>     duplicated, eval, evalq, get, grep, grepl, is.unsorted, lapply,
 #>     mapply, match, mget, order, paste, pmax, pmax.int, pmin, pmin.int,
-#>     rank, rbind, rownames, sapply, saveRDS, table, tapply, unique,
-#>     unsplit, which.max, which.min
+#>     rank, rbind, rownames, sapply, saveRDS, scale, sequence, table,
+#>     tapply, transform, unique, unsplit, which.max, which.min
 #> 
 #> Attaching package: ‘S4Vectors’
 #> The following object is masked from ‘package:utils’:
@@ -487,6 +538,7 @@ sampleData(mse) <- sd
 ## add them, along with other arbitrary files to the experiment
 fls <- c(MsDataHub::X20171016_POOL_POS_1_105.134.mzML(),
          MsDataHub::X20171016_POOL_POS_3_105.134.mzML())
+#> Warning: replacing previous import ‘BiocGenerics::version’ by ‘BiocManager::version’ when loading ‘AnnotationHub’
 #> see ?MsDataHub and browseVignettes('MsDataHub') for documentation
 #> loading from cache
 #> see ?MsDataHub and browseVignettes('MsDataHub') for documentation
@@ -556,7 +608,7 @@ sampleData(b)
 #> 1         QC2     QC Pool             3 /github/ho...
 experimentFiles(b)$mzML_files
 #>                                                  EH7810 
-#> "/github/home/.cache/R/ExperimentHub/17391674d18a_7860" 
+#> "/github/home/.cache/R/ExperimentHub/40bf21796ccf_7860" 
 
 ## The `spectraSampleIndex()` function returns, for each spectrum, the
 ## index in the object's `sampleData` to which it is linked/assigned
@@ -678,7 +730,54 @@ spectra(a)
 #>  ... 34 more variables/columns.
 #> 
 #> file(s):
-#> 173941d49f52_7859
+#> 40bf759c1758_7859
 #> Processing:
-#>  Filter: select retention time [200..210] on MS level(s)  [Fri Feb  6 13:24:37 2026] 
+#>  Filter: select retention time [200..210] on MS level(s)  [Fri Dec 11 14:55:59 2026] 
+
+## Change the backend of the `MsExperiment`'s `Spectra` object.
+## The original object uses a `MsBackendMzR`:
+spectra(res)
+#> MSn data (Spectra) with 72 spectra in a MsBackendMzR backend:
+#>       msLevel     rtime scanIndex
+#>     <integer> <numeric> <integer>
+#> 1           1   200.049       717
+#> 2           1   200.328       718
+#> 3           1   200.607       719
+#> 4           1   200.886       720
+#> 5           1   201.165       721
+#> ...       ...       ...       ...
+#> 68          1   208.693       748
+#> 69          1   208.972       749
+#> 70          1   209.251       750
+#> 71          1   209.530       751
+#> 72          1   209.809       752
+#>  ... 34 more variables/columns.
+#> 
+#> file(s):
+#> 40bf759c1758_7859
+#> 40bf21796ccf_7860
+#> Processing:
+#>  Filter: select retention time [200..210] on MS level(s)  [Fri Dec 11 14:55:59 2026] 
+
+## Change to a `MsBackendMemory` to load all MS data into memory
+res <- setBackendSpectra(res, MsBackendMemory())
+spectra(res)
+#> MSn data (Spectra) with 72 spectra in a MsBackendMemory backend:
+#>       msLevel     rtime scanIndex
+#>     <integer> <numeric> <integer>
+#> 1           1   200.049       717
+#> 2           1   200.328       718
+#> 3           1   200.607       719
+#> 4           1   200.886       720
+#> 5           1   201.165       721
+#> ...       ...       ...       ...
+#> 68          1   208.693       748
+#> 69          1   208.972       749
+#> 70          1   209.251       750
+#> 71          1   209.530       751
+#> 72          1   209.809       752
+#>  ... 34 more variables/columns.
+#> Processing:
+#>  Filter: select retention time [200..210] on MS level(s)  [Fri Dec 11 14:55:59 2026]
+#>  Switch backend from MsBackendMzR to MsBackendMemory [Fri Dec 11 14:55:59 2026] 
 ```

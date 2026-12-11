@@ -19,6 +19,8 @@
   [`linkSampleData()`](https://rformassspectrometry.github.io/MsExperiment/reference/MsExperiment.md)
   [`` `[`( ``*`<MsExperiment>`*`,`*`<ANY>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://rformassspectrometry.github.io/MsExperiment/reference/MsExperiment.md)
   [`filterSpectra(`*`<MsExperiment>`*`,`*`<function>`*`)`](https://rformassspectrometry.github.io/MsExperiment/reference/MsExperiment.md)
+  [`setBackendSpectra()`](https://rformassspectrometry.github.io/MsExperiment/reference/MsExperiment.md)
+  [`applyProcessingSpectra()`](https://rformassspectrometry.github.io/MsExperiment/reference/MsExperiment.md)
   : Managing Mass Spectrometry Experiments
 - [`MsExperimentFiles()`](https://rformassspectrometry.github.io/MsExperiment/reference/MsExperimentFiles.md)
   [`show(`*`<MsExperimentFiles>`*`)`](https://rformassspectrometry.github.io/MsExperiment/reference/MsExperimentFiles.md)

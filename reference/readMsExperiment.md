@@ -91,16 +91,16 @@ spectra(mse)
 #>  ... 34 more variables/columns.
 #> 
 #> file(s):
-#> 173941d49f52_7859
-#> 17391674d18a_7860
+#> 40bf759c1758_7859
+#> 40bf21796ccf_7860
 
 ## Access the sample annotations
 sampleData(mse)
 #> DataFrame with 2 rows and 3 columns
 #>                   injection_index   sample_id spectraOrigin
 #>                         <numeric> <character>   <character>
-#> 173941d49f52_7859               1        QC_1 /github/ho...
-#> 17391674d18a_7860               9        QC_3 /github/ho...
+#> 40bf759c1758_7859               1        QC_1 /github/ho...
+#> 40bf21796ccf_7860               9        QC_3 /github/ho...
 
 ## Import the data reading all MS spectra directly into memory
 mse <- readMsExperiment(spectraFiles = fls, ann,

@@ -18,13 +18,13 @@ Source:
 [`DESCRIPTION`](https://github.com/RforMassSpectrometry/MsExperiment/blob/main/DESCRIPTION)
 
 Gatto L, Rainer J, Gibb S (2026). *MsExperiment: Infrastructure for Mass
-Spectrometry Experiments*. R package version 1.13.1,
+Spectrometry Experiments*. R package version 1.17.2,
 <https://github.com/RforMassSpectrometry/MsExperiment>.
 
-    @Manual{,
-      title = {MsExperiment: Infrastructure for Mass Spectrometry Experiments},
-      author = {Laurent Gatto and Johannes Rainer and Sebastian Gibb},
-      year = {2026},
-      note = {R package version 1.13.1},
-      url = {https://github.com/RforMassSpectrometry/MsExperiment},
-    }
+@Manual{,\
+  title = {MsExperiment: Infrastructure for Mass Spectrometry Experiments},\
+  author = {Laurent Gatto and Johannes Rainer and Sebastian Gibb},\
+  year = {2026},\
+  note = {R package version 1.17.2},\
+  url = {https://github.com/RforMassSpectrometry/MsExperiment},\
+}
