@@ -543,7 +543,7 @@ subset the data by sample. Depending on whether relationships (links) between
 samples and any other data within the object are present also these are
 correctly subset. In addition to this general subset operation, it is possible
 to individually filter the spectra data within an `MsExperiment` using the
-`filterSpectra` function. This function takes any filter function supported by
+`filterSpectra()` function. This function takes any filter function supported by
 `Spectra` with parameter `filter`. Parameters for this filter function can be
 passed through `...`. As an example we filter below the spectra data of our
 `MsExperiment` keeping only spectra with an retention time between 200 and 210
@@ -556,7 +556,7 @@ res <- filterSpectra(lmse, filterRt, rt = c(200, 210))
 res
 ```
 
-The resulting `MsExperiment` contains now much fewer spectra. `filterSpectra`
+The resulting `MsExperiment` contains now much fewer spectra. `filterSpectra()`
 did only filter the spectra data, but not any of the other data slots. It did
 however update and consolidate the relationships between samples and spectra
 (if present) after filtering:
@@ -566,6 +566,22 @@ however update and consolidate the relationships between samples and spectra
 spectra(res[2L])
 ```
 
+# Changing the MS data representation of an `MsExperiment`
+
+The `setBackendSpectra()` function allows to change the `MsBackend` used by the
+`MsExperiment`'s `Spectra` object to *represent* (and store) the MS data. Our
+example object uses a `MsBackendMzR` backend, retrieving mass peaks data from
+the original data files on-the-fly when needed. We below change this backend to
+a `MsBackendMemory()` which keeps the full MS data in-memory:
+
+```{r}
+#' The MsBackend used by the example object
+spectra(res)
+
+#' Change the backend to a `MsBackendMemory`
+res <- setBackendSpectra(res, MsBackendMemory())
+spectra(res)
+```
 
 # Using `MsExperiment` with `MsBackendSql`
 
@@ -587,7 +603,7 @@ fls <- c(MsDataHub::X20171016_POOL_POS_1_105.134.mzML(),
          MsDataHub::X20171016_POOL_POS_3_105.134.mzML())
 ```
 
-We can then use the `createMsBackendSqlDatabase` function from the
+We can then use the `createMsBackendSqlDatabase()` function from the
 `r Biocpkg("MsBackendSql")` package to write the data into a SQLite
 database. SQLite databases are particularly easy to create, use and also to
 share, but for large experiments it is suggested to use more powerful database
@@ -649,7 +665,7 @@ mse
 
 With sample annotations and the mapping between samples and spectra defined, we
 can next write this information to the SQL database containing already the MS
-data of our experiment: the `dbWriteSampleData` function writes, for
+data of our experiment: the `dbWriteSampleData()` function writes, for
 `MsExperiment` objects that use a `Spectra` with a `MsBackendSql` (or
 `MsBackendOfflineSql`) backend the available sample data to additional database
 tables in the database.
@@ -692,7 +708,7 @@ We have thus now the full MS experiment data available.
 
 For smaller experiments, such SQL databases could also be created with an
 alternative, eventually simpler, approach. For that we first use the
-`readMsExperiment` function to create an `MsExperiment` from the file names of
+`readMsExperiment()` function to create an `MsExperiment` from the file names of
 the raw MS data files and a `data.frame` with the associated sample
 annotations. We re-use here the variables `fls` with the data file names and
 `sdata` with the sample data.
@@ -712,25 +728,25 @@ the `MsBackendMzR`:
 spectra(mse)
 ```
 
-We next change the backend of this `Spectra` object using the `setBackend`
-function to a `MsBackendOfflineSql`. We choose again a SQLite database format
-and store the data to a temporary file.
+We next change the backend of this `Spectra` object using the
+`setBackendSpectra()` function to a `MsBackendOfflineSql`. We choose again a
+SQLite database format and store the data to a temporary file.
 
 ```{r}
 #' Define the SQLite database file
 sql_file2 <- tempfile()
 
 #' Change the backend of the Spectra data
-spectra(mse) <- setBackend(spectra(mse), MsBackendOfflineSql(),
-                           dbname = sql_file2, drv = SQLite())
+mse <- setBackendSpectra(mse, MsBackendOfflineSql(),
+                         dbname = sql_file2, drv = SQLite())
 
 spectra(mse)
 ```
 
 All MS data is now stored in the SQLite database and the `Spectra` object of our
 experiment uses the `MsBackendOfflineSql` to represent/interface this data. To
-store also the sample data to the database we can use the `dbWriteSampleData` as
-before.
+store also the sample data to the database we can use the `dbWriteSampleData()`
+as before.
 
 ```{r}
 #' Store also sample data to the database

@@ -280,3 +280,37 @@ test_that("readMsExperiment checks that sample names match", {
     res <- readMsExperiment(spectraFiles = fls, sampleData = df) |>
         expect_no_error()
 })
+
+test_that("setBackendSpectra works", {
+    tmp <- mse
+    sampleData(tmp)$orgfile <- unique(spectra(tmp)$dataOrigin)
+    tmp <- linkSampleData(tmp, with = "sampleData.orgfile = spectra.dataOrigin")
+
+    expect_error(setBackendSpectra(), "Parameter 'object'")
+    expect_error(setBackendSpectra(object = 3), "Parameter 'object'")
+    expect_error(setBackendSpectra(tmp), "Parameter 'backend'")
+    expect_error(setBackendSpectra(tmp, backend = 3), "Parameter 'backend'")
+
+    res <- setBackendSpectra(tmp, MsBackendMemory())
+    expect_s4_class(res, "MsExperiment")
+    expect_s4_class(res@spectra@backend, "MsBackendMemory")
+    expect_equal(spectra(res)$rtime, spectra(tmp)$rtime)
+})
+
+test_that("applyProcessingSpectra works", {
+    tmp <- mse
+    sampleData(tmp)$orgfile <- unique(spectra(tmp)$dataOrigin)
+    tmp <- linkSampleData(tmp, with = "sampleData.orgfile = spectra.dataOrigin")
+
+    tmp <- filterSpectra(tmp, filterRt, c(100, 200))
+    tmp <- filterSpectra(tmp, filterMzRange, c(110, 120))
+    expect_true(length(spectra(tmp)@processingQueue) > 0)
+
+    expect_error(res <- applyProcessingSpectra(tmp), "writing data")
+    tmp <- setBackendSpectra(tmp, MsBackendMemory())
+    res <- applyProcessingSpectra(tmp)
+    expect_true(length(spectra(res)@processingQueue) == 0L)
+    rng <- range(range(mz(spectra(res))))
+    expect_true(rng[1L] > 100)
+    expect_true(rng[2L] < 120)
+})

@@ -194,10 +194,35 @@
 #'   are modified.
 #'   The function returns an `MsExperiment` with the filtered `Spectra` object.
 #'
+#' @section Modifying `MsExperiment`'s spectra data:
+#'
+#' The `Spectra` object with the `MsExperiment`'s MS data can be directly
+#' modified or updated using the following functions. All these functions
+#' return the updates `MsExperiment` object.
+#'
+#' - `applyProcessingSpectra()`: execute the *spectra processing queue* of the
+#'   internal `Spectra` object and replace it's peaks data (i.e., m/z and
+#'   intensity values). Note that this is only supported for `Spectra` objects
+#'   with a *writeable* backend. Eventually change to such a backend using the
+#'   `setBackendSpectra()` method. Additional parameters for the
+#'   [Spectra::applyProcessing()] method can be passed through the `...`. See
+#'   also [Spectra::applyProcessing()] for more information.
+#'
+#' - `filterSpectra()`: filter the object's `Spectra` object. See section
+#'   *Subsetting and filtering* for details.
+#'
+#' - `setBackendSpectra()`: changes the storage mode of the object's `Spectra`
+#'   (i.e., the [Spectra::MsBackend] used by it). The type of backend can be
+#'   specified with the `backend` parameter. `...` allows to submit additional
+#'   parameters to the `setBackend()` method of the `Spectra` object. See
+#'   also [Spectra::setBackend()] for more information.
+#'
 #' @return See help of the individual functions.
 #'
-#' @param spectra [Spectra::Spectra()] object with the MS spectra data of the
-#'     experiment.
+#' @param backend for `setBackendSpectra()`: an instance of [Spectra::MsBackend]
+#'     defining the type of backend to use for the object's `Spectra` object.
+#'     Use e.g. [Spectra::MsBackendMemory()] to change to that backend and load
+#'     the full MS data into memory.
 #'
 #' @param drop for `[`: ignored.
 #'
@@ -234,6 +259,9 @@
 #' @param sampleIndex for `linkSampleData()`: `integer` with the indices of the
 #'     samples in `sampleData(object)` that should be linked.
 #'
+#' @param spectra [Spectra::Spectra()] object with the MS spectra data of the
+#'     experiment.
+#'
 #' @param subsetBy for `linkSampleData()`: optional `integer(1)` defining the
 #'     dimension on which the subsetting will occurr on the linked data.
 #'     Defaults to `subsetBy = 1L` thus subsetting will happen on the first
@@ -251,6 +279,9 @@
 #'
 #' @param ... optional additional parameters. For `filterSpectra()`: parameters
 #'     to be passed to the filter function (parameter `filter`).
+#'     For `setBackendSpectra()`: parameters for the downstream
+#'     [Spectra::setBackend()] method. For `applyProcessingSpectra()`:
+#'     parameters for the downstream [Spectra::applyProcessing()] method.
 #'
 #' @name MsExperiment
 #'
@@ -354,6 +385,14 @@
 #' ## Relationship between samples and spectra was preserved by the filtering
 #' a <- res[1L]
 #' spectra(a)
+#'
+#' ## Change the backend of the `MsExperiment`'s `Spectra` object.
+#' ## The original object uses a `MsBackendMzR`:
+#' spectra(res)
+#'
+#' ## Change to a `MsBackendMemory` to load all MS data into memory
+#' res <- setBackendSpectra(res, MsBackendMemory())
+#' spectra(res)
 NULL
 
 #' @name MsExperiment-class
@@ -642,3 +681,27 @@ setMethod(
         }
         object
     })
+
+#' @importMethodsFrom Spectra setBackend
+#'
+#' @rdname MsExperiment
+#'
+#' @export
+setBackendSpectra <- function(object, backend, ...) {
+    if (missing(object) || !inherits(object, "MsExperiment"))
+        stop("Parameter 'object' is expected to be an MsExperiment object.")
+    if (missing(backend) || !inherits(backend, "MsBackend"))
+        stop("Parameter 'backend' is expected to be a MsBackend object.")
+    object@spectra <- setBackend(object@spectra, backend, ...)
+    object
+}
+
+#' @importMethodsFrom Spectra applyProcessing
+#'
+#' @rdname MsExperiment
+#'
+#' @export
+applyProcessingSpectra <- function(object, ...) {
+    object@spectra <- applyProcessing(object@spectra, ...)
+    object
+}

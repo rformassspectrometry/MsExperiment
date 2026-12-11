@@ -20,6 +20,8 @@
 \alias{linkSampleData}
 \alias{[,MsExperiment,ANY,ANY,ANY-method}
 \alias{filterSpectra,MsExperiment,function-method}
+\alias{setBackendSpectra}
+\alias{applyProcessingSpectra}
 \title{Managing Mass Spectrometry Experiments}
 \usage{
 experimentFiles(object)
@@ -67,6 +69,10 @@ linkSampleData(
 \S4method{[}{MsExperiment,ANY,ANY,ANY}(x, i, j, ..., drop = FALSE)
 
 \S4method{filterSpectra}{MsExperiment,function}(object, filter, ...)
+
+setBackendSpectra(object, backend, ...)
+
+applyProcessingSpectra(object, ...)
 }
 \arguments{
 \item{object}{An instance of class \code{MsExperiment}.}
@@ -119,7 +125,10 @@ indices or names (rowname of \code{sampleData}) of the samples to subset.}
 \item{j}{for \code{[}: not supported.}
 
 \item{...}{optional additional parameters. For \code{filterSpectra()}: parameters
-to be passed to the filter function (parameter \code{filter}).}
+to be passed to the filter function (parameter \code{filter}).
+For \code{setBackendSpectra()}: parameters for the downstream
+\code{\link[Spectra:setBackend]{Spectra::setBackend()}} method. For \code{applyProcessingSpectra()}:
+parameters for the downstream \code{\link[Spectra:applyProcessing]{Spectra::applyProcessing()}} method.}
 
 \item{drop}{for \code{[}: ignored.}
 
@@ -127,6 +136,11 @@ to be passed to the filter function (parameter \code{filter}).}
 \code{\link[Spectra:Spectra]{Spectra::Spectra()}} to filter the spectra object (such as \code{filterRt} or
 \code{filterMsLevel}). Parameters for the filter function can be passed
 through \code{...}.}
+
+\item{backend}{for \code{setBackendSpectra()}: an instance of \link[Spectra:MsBackend]{Spectra::MsBackend}
+defining the type of backend to use for the object's \code{Spectra} object.
+Use e.g. \code{\link[Spectra:MsBackendMemory]{Spectra::MsBackendMemory()}} to change to that backend and load
+the full MS data into memory.}
 }
 \value{
 See help of the individual functions.
@@ -339,6 +353,30 @@ The function returns an \code{MsExperiment} with the filtered \code{Spectra} obj
 }
 }
 
+\section{Modifying \code{MsExperiment}'s spectra data}{
+
+
+The \code{Spectra} object with the \code{MsExperiment}'s MS data can be directly
+modified or updated using the following functions. All these functions
+return the updates \code{MsExperiment} object.
+\itemize{
+\item \code{applyProcessingSpectra()}: execute the \emph{spectra processing queue} of the
+internal \code{Spectra} object and replace it's peaks data (i.e., m/z and
+intensity values). Note that this is only supported for \code{Spectra} objects
+with a \emph{writeable} backend. Eventually change to such a backend using the
+\code{setBackendSpectra()} method. Additional parameters for the
+\code{\link[Spectra:applyProcessing]{Spectra::applyProcessing()}} method can be passed through the \code{...}. See
+also \code{\link[Spectra:applyProcessing]{Spectra::applyProcessing()}} for more information.
+\item \code{filterSpectra()}: filter the object's \code{Spectra} object. See section
+\emph{Subsetting and filtering} for details.
+\item \code{setBackendSpectra()}: changes the storage mode of the object's \code{Spectra}
+(i.e., the \link[Spectra:MsBackend]{Spectra::MsBackend} used by it). The type of backend can be
+specified with the \code{backend} parameter. \code{...} allows to submit additional
+parameters to the \code{setBackend()} method of the \code{Spectra} object. See
+also \code{\link[Spectra:setBackend]{Spectra::setBackend()}} for more information.
+}
+}
+
 \examples{
 
 ## An empty MsExperiment object
@@ -433,6 +471,14 @@ rtime(spectra(res))
 ## Relationship between samples and spectra was preserved by the filtering
 a <- res[1L]
 spectra(a)
+
+## Change the backend of the `MsExperiment`'s `Spectra` object.
+## The original object uses a `MsBackendMzR`:
+spectra(res)
+
+## Change to a `MsBackendMemory` to load all MS data into memory
+res <- setBackendSpectra(res, MsBackendMemory())
+spectra(res)
 }
 \author{
 Laurent Gatto, Johannes Rainer
